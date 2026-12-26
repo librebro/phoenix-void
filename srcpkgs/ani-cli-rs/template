@@ -1,0 +1,17 @@
+# Template file: srcpkgs/phoenix/template
+
+pkgname=ani-cli-rs
+version=0.12.1
+revision=1
+archs="x86_64-musl"
+short_desc="A fast, cross-platform anime CLI written in Rust."
+maintainer="wotaku <wotaku@envs.net>"
+license="GPL 3.0"
+homepage="https://github.com/vorlie/ani-cli-rs"
+
+distfiles="https://github.com/vorlie/ani-cli-rs/releases/download/$version/ani-cli-rs-$version-x86_64-unknown-linux-musl.tar.gz"
+checksum=5fac42c4d6209af1d06568ace50b93331b595e2a85f437fb0e1d241dd0a4fdaa
+
+do_install() {
+	install -Dm755 "$wrksrc/ani-cli-rs" "$DESTDIR/usr/bin/ani-cli-rs"
+}

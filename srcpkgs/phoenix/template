@@ -1,7 +1,7 @@
 # Template file: srcpkgs/phoenix/template
 
 pkgname=phoenix
-version=2026.09.29.2
+version=2026.11.01.1
 revision=1
 archs="x86_64-musl"
 short_desc="Privacy-focused Firefox configuration suite"
@@ -10,7 +10,7 @@ license="GPL-3.0-or-later"
 homepage="https://phoenix.celenity.dev"
 
 distfiles="https://releases.celenity.dev/phoenix/releases/$version/linux/phoenix-$version-linux.tar.xz"
-checksum=50ce9a421bd00e2232bccb814983155f752b5afe589dc291a3f9ea1a0bfc9713
+checksum=32010c97b5bce60e3221806662cb2e834b1c359acd3cb0b114a411ef3c240329
 
 do_install() {
 	local srcdir

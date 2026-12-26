@@ -1,0 +1,17 @@
+# Template file: srcpkgs/phoenix/template
+
+pkgname=zine
+version=0.14.1
+revision=1
+archs="x86_64-musl"
+short_desc="Fast, Scalable, and Flexible Static Site Generator"
+maintainer="wotaku <wotaku@envs.net>"
+license="MIT"
+homepage="zine-ssg.io"
+
+distfiles="https://github.com/kristoff-it/zine/releases/download/v$version/x86_64-linux-musl.tar.xz"
+checksum=c04c718db69f160716fd6c78154642eb1eab0b842e72d80ea05765340d5c9dbe
+
+do_install() {
+	install -Dm755 "$wrksrc/zine" "$DESTDIR/usr/bin/zine"
+}

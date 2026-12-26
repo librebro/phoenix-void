@@ -1,0 +1,17 @@
+# Template file: srcpkgs/phoenix/template
+
+pkgname=superhtml
+version=0.7.1
+revision=1
+archs="x86_64-musl"
+short_desc="HTML Validator, Formatter, LSP, and Templating Language Library"
+maintainer="wotaku <wotaku@envs.net>"
+license="MIT"
+homepage="zine-ssg.io"
+
+distfiles="https://github.com/kristoff-it/superhtml/releases/download/v$version/x86_64-linux-musl.tar.xz"
+checksum=e5493cb412ea50e3686972f6e114137f0d4f612388d8041a294c8314efa55b35
+
+do_install() {
+	install -Dm755 "$wrksrc/superhtml" "$DESTDIR/usr/bin/superhtml"
+}
