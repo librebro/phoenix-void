@@ -70,13 +70,15 @@ jobs:
 
       - name: Copy package templates
         run: |
-          cp -rv package-source/srcpkgs/phoenix void-packages/srcpkgs/
+          cp -rv package-source/srcpkgs/manga-tui void-packages/srcpkgs/
+          cp -rv package-source/srcpkgs/youtube-tui void-packages/srcpkgs/
           cp -rv package-source/srcpkgs/zig-bin void-packages/srcpkgs/
           cp -rv package-source/srcpkgs/zine void-packages/srcpkgs/
           cp -rv package-source/srcpkgs/dove void-packages/srcpkgs/
           cp -rv package-source/srcpkgs/iamb-bin void-packages/srcpkgs/
           cp -rv package-source/srcpkgs/superhtml void-packages/srcpkgs/
           cp -rv package-source/srcpkgs/ani-cli-rs void-packages/srcpkgs/
+          cp -rv package-source/srcpkgs/phoenix void-packages/srcpkgs/
           cp -rv package-source/srcpkgs/zls-bin void-packages/srcpkgs/
 
       - name: Prepare xbps-static
@@ -98,6 +100,8 @@ jobs:
 
           if [[ "${{ matrix.host }}" == "${{ matrix.target }}" ]]; then
             ./xbps-src -A "${{ matrix.host }}" binary-bootstrap
+            ./xbps-src pkg -j4 -A "${{ matrix.host }}" youtube-tui
+            ./xbps-src pkg -j4 -A "${{ matrix.host }}" manga-tui
             ./xbps-src pkg -j4 -A "${{ matrix.host }}" phoenix
             ./xbps-src pkg -j4 -A "${{ matrix.host }}" zig-bin
             ./xbps-src pkg -j4 -A "${{ matrix.host }}" dove
@@ -108,6 +112,8 @@ jobs:
             ./xbps-src pkg -j4 -A "${{ matrix.host }}" zls-bin
           else
             ./xbps-src -a "${{ matrix.target }}" -A "${{ matrix.host }}" binary-bootstrap
+            ./xbps-src pkg -j4 -a "${{ matrix.target }}" -A "${{ matrix.host }}" youtube-tui
+            ./xbps-src pkg -j4 -a "${{ matrix.target }}" -A "${{ matrix.host }}" manga-tui
             ./xbps-src pkg -j4 -a "${{ matrix.target }}" -A "${{ matrix.host }}" phoenix
             ./xbps-src pkg -j4 -a "${{ matrix.target }}" -A "${{ matrix.host }}" zig-bin
             ./xbps-src pkg -j4 -a "${{ matrix.target }}" -A "${{ matrix.host }}" iamb-bin
