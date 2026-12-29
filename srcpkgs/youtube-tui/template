@@ -1,0 +1,14 @@
+# Template file for 'youtube-tui'
+pkgname=youtube-tui
+version=0.0.1
+revision=1
+build_style=cargo
+build_helper=qemu
+hostmakedepends="automake autoconf pkg-config libtool openssl-devel clang23-devel"
+makedepends="mpv-devel libxcb-devel libzstd-devel dbus-devel"
+short_desc="An aesthetically pleasing YouTube TUI written in Rust "
+maintainer="wotaku <wotaku@envs.net>"
+license="MIT"
+homepage="https://git.gay/librebro/youtube-tui"
+distfiles="https://git.gay/librebro/youtube-tui/archive/$version.tar.gz"
+checksum=082b54ce5d176294583930f2ca3095f44090170812bcb28ab0b1029844b85e05

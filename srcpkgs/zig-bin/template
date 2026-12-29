@@ -1,0 +1,28 @@
+# Template file: srcpkgs/phoenix/template
+
+pkgname=zig-bin
+version=0.17.1
+revision=1
+archs="x86_64-musl"
+short_desc=" Zig is a general-purpose programming language and toolchain for maintaining robust, optimal and reusable software."
+maintainer="wotaku <wotaku@envs.net>"
+license="GPL-3.0-or-later"
+homepage="ziglang.org"
+
+distfiles="https://ziglang.org/download/$version/zig-x86_64-linux-$version.tar.xz"
+checksum=3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a
+
+do_install() {
+	install -Dm755 "$wrksrc/zig" "$DESTDIR/usr/bin/zig"
+
+	mkdir -p "$DESTDIR/usr/lib/zig"
+	cp -a "$wrksrc/lib/." "$DESTDIR/usr/lib/zig/"
+
+	mkdir -p "$DESTDIR/usr/share/doc/zig"
+	cp -a "$wrksrc/doc/." "$DESTDIR/usr/share/doc/zig/"
+	install -Dm644 "$wrksrc/README.md" \
+		"$DESTDIR/usr/share/doc/zig/README.md"
+
+	install -Dm644 "$wrksrc/LICENSE" \
+		"$DESTDIR/usr/share/licenses/zig/LICENSE"
+}

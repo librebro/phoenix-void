@@ -1,0 +1,17 @@
+# Template file: srcpkgs/phoenix/template
+
+pkgname=zls-bin
+version=0.17.1
+revision=1
+archs="x86_64-musl"
+short_desc="A language server for Zig supporting developers with features like autocomplete and goto definition"
+maintainer="wotaku <wotaku@envs.net>"
+license="GPL-3.0-or-later"
+homepage="ziglang.org"
+
+distfiles="https://github.com/zigtools/zls/releases/download/$version/zls-x86_64-linux.tar.xz"
+checksum=ea33f60cf1dc01bffd8c3894ebbef1979268b4e3377851fa1beb5366d369c183
+
+do_install() {
+	install -Dm755 "$wrksrc/zls" "$DESTDIR/usr/bin/zls"
+}

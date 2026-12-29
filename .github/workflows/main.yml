@@ -3,7 +3,7 @@ name: build
 on:
   push:
     tags:
-      - '*'
+      - "*"
 
 permissions:
   contents: write
@@ -12,107 +12,165 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - name: checkout phoenix
+      - name: Check out source
         uses: actions/checkout@v4
-      - name: create release
+
+      - name: Create release if needed
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          version=$(sed -n 's/^version=//p' srcpkgs/phoenix/template)
-          _rev=$(sed -n 's/^_rev=//p' srcpkgs/phoenix/template)
-          : "${version:?}" "${_rev:?}"
-          gh release view "$TAG" >/dev/null 2>&1 && exit 0
-          gh release create "$TAG" \
-            --title "phoenix $TAG" \
-            --notes "https://codeberg.org/celenity/Phoenix/releases/tag/$TAG" \
-            --latest=false
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --title "XBPS packages $TAG" \
+              --notes "Phoenix, zine, superhtml, ani-cli-rs, zls-bin , and zig-bin package builds" \
+              --latest=false
+          fi
+
   build:
     needs: release
+    runs-on: ubuntu-22.04
     strategy:
       max-parallel: 4
       matrix:
         include:
-          - { host: x86_64, target: x86_64 }
-          - { host: x86_64-musl, target: x86_64-musl }
-          - { host: x86_64, target: aarch64 }
-          - { host: x86_64-musl, target: aarch64-musl }
-    runs-on: ubuntu-22.04
+          - host: x86_64-musl
+            target: x86_64-musl
+
     steps:
-      - name: free space
+      - name: Free disk space
         run: |
-          sudo rm -rf /usr/share/dotnet
-          sudo rm -rf /usr/share/swift
-          sudo rm -rf /usr/local/lib/android
-          sudo rm -rf /opt/ghc
-          sudo rm -rf /usr/local/.ghcup
-          sudo rm -rf "/usr/local/share/boost"
-          sudo rm -rf "$AGENT_TOOLSDIRECTORY"
-          sudo rm -rf /opt/hostedtoolcache/
-          sudo rm -rf /usr/local/graalvm/
-          sudo rm -rf /usr/local/share/powershell
-          sudo rm -rf /usr/local/share/chromium
-          sudo rm -rf /usr/local/lib/node_modules
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /usr/share/swift \
+            /usr/local/lib/android \
+            /opt/ghc \
+            /usr/local/.ghcup \
+            /usr/local/share/boost \
+            "$AGENT_TOOLSDIRECTORY" \
+            /opt/hostedtoolcache \
+            /usr/local/graalvm \
+            /usr/local/share/powershell \
+            /usr/local/share/chromium \
+            /usr/local/lib/node_modules
           sudo docker image prune --all --force
-      - name: checkout phoenix
+
+      - name: Check out package source
         uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
-          path: phoenix
-      - name: checkout void-packages
+          path: package-source
+
+      - name: Check out void-packages
         uses: actions/checkout@v4
         with:
           repository: void-linux/void-packages
           ref: master
           path: void-packages
-      - name: copy phoenix into srcpkgs
-        run: cp -rv phoenix/srcpkgs/phoenix void-packages/srcpkgs
-      - name: prepare xbps-static
+
+      - name: Copy package templates
+        run: |
+          cp -rv package-source/srcpkgs/manga-tui void-packages/srcpkgs/
+          cp -rv package-source/srcpkgs/youtube-tui void-packages/srcpkgs/
+          cp -rv package-source/srcpkgs/zig-bin void-packages/srcpkgs/
+          cp -rv package-source/srcpkgs/zine void-packages/srcpkgs/
+          cp -rv package-source/srcpkgs/dove void-packages/srcpkgs/
+          cp -rv package-source/srcpkgs/iamb-bin void-packages/srcpkgs/
+          cp -rv package-source/srcpkgs/superhtml void-packages/srcpkgs/
+          cp -rv package-source/srcpkgs/ani-cli-rs void-packages/srcpkgs/
+          cp -rv package-source/srcpkgs/phoenix void-packages/srcpkgs/
+          cp -rv package-source/srcpkgs/zls-bin void-packages/srcpkgs/
+
+      - name: Prepare xbps-static
         run: |
           mkdir -p /opt/xbps
-          curl -LO https://repo-default.voidlinux.org/static/xbps-static-latest.x86_64-musl.tar.xz
-          tar xvf xbps-static-latest.x86_64-musl.tar.xz -C /opt/xbps
-          rm xbps-static-latest.x86_64-musl.tar.xz
-      - name: build
+          curl -fL \
+            https://repo-default.voidlinux.org/static/xbps-static-latest.x86_64-musl.tar.xz \
+            -o xbps-static.tar.xz
+          tar -xf xbps-static.tar.xz -C /opt/xbps
+          rm xbps-static.tar.xz
+
+      - name: Build packages
+        working-directory: void-packages
         env:
           XBPS_TARGET_ARCH: ${{ matrix.target }}
         run: |
-          export PATH="/opt/xbps/usr/bin/:$PATH"
-          cd void-packages
+          set -euo pipefail
+          export PATH="/opt/xbps/usr/bin:$PATH"
+
           if [[ "${{ matrix.host }}" == "${{ matrix.target }}" ]]; then
-            ./xbps-src -A ${{ matrix.host }} binary-bootstrap
-            ./xbps-src pkg -j4 -A ${{ matrix.host }} phoenix
+            ./xbps-src -A "${{ matrix.host }}" binary-bootstrap
+            ./xbps-src pkg -j4 -A "${{ matrix.host }}" youtube-tui
+            ./xbps-src pkg -j4 -A "${{ matrix.host }}" manga-tui
+            ./xbps-src pkg -j4 -A "${{ matrix.host }}" phoenix
+            ./xbps-src pkg -j4 -A "${{ matrix.host }}" zig-bin
+            ./xbps-src pkg -j4 -A "${{ matrix.host }}" dove
+            ./xbps-src pkg -j4 -A "${{ matrix.host }}" iamb-bin
+            ./xbps-src pkg -j4 -A "${{ matrix.host }}" zine
+            ./xbps-src pkg -j4 -A "${{ matrix.host }}" superhtml
+            ./xbps-src pkg -j4 -A "${{ matrix.host }}" ani-cli-rs
+            ./xbps-src pkg -j4 -A "${{ matrix.host }}" zls-bin
           else
-            ./xbps-src -a ${{ matrix.target }} -A ${{ matrix.host }} binary-bootstrap
-            ./xbps-src pkg -j4 -a ${{ matrix.target }} -A ${{ matrix.host }} phoenix
+            ./xbps-src -a "${{ matrix.target }}" -A "${{ matrix.host }}" binary-bootstrap
+            ./xbps-src pkg -j4 -a "${{ matrix.target }}" -A "${{ matrix.host }}" youtube-tui
+            ./xbps-src pkg -j4 -a "${{ matrix.target }}" -A "${{ matrix.host }}" manga-tui
+            ./xbps-src pkg -j4 -a "${{ matrix.target }}" -A "${{ matrix.host }}" phoenix
+            ./xbps-src pkg -j4 -a "${{ matrix.target }}" -A "${{ matrix.host }}" zig-bin
+            ./xbps-src pkg -j4 -a "${{ matrix.target }}" -A "${{ matrix.host }}" iamb-bin
+            ./xbps-src pkg -j4 -a "${{ matrix.target }}" -A "${{ matrix.host }}" dove
+            ./xbps-src pkg -j4 -a "${{ matrix.target }}" -A "${{ matrix.host }}" zine
+            ./xbps-src pkg -j4 -a "${{ matrix.target }}" -A "${{ matrix.host }}" ani-cli-rs
+            ./xbps-src pkg -j4 -a "${{ matrix.target }}" -A "${{ matrix.host }}" superhtml
+            ./xbps-src pkg -j4 -a "${{ matrix.target }}" -A "${{ matrix.host }}" zls-bin
           fi
-      - name: sign
+
+      - name: Sign and index
+        working-directory: void-packages/hostdir/binpkgs
         env:
           XBPS_PASSPHRASE: ${{ secrets.SIGN_PASS }}
+          SIGNEDBY: ${{ vars.SIGNEDBY }}
+          PRIV_KEY: ${{ secrets.PRIV_KEY }}
           XBPS_TARGET_ARCH: ${{ matrix.target }}
-        working-directory: void-packages/hostdir/binpkgs/
         run: |
-          export PATH="/opt/xbps/usr/bin/:$PATH"
-          xbps-rindex -r $PWD
-          xbps-rindex -s --signedby "${{ vars.SIGNEDBY }}" --privkey <(printf '%s' "${{ secrets.PRIV_KEY }}") $PWD
-          xbps-rindex -S --privkey <(printf '%s' "${{ secrets.PRIV_KEY }}") *.xbps
-          xbps-rindex -c $PWD
-      - name: checksum
-        working-directory: void-packages/hostdir/binpkgs/
+          set -euo pipefail
+          export PATH="/opt/xbps/usr/bin:$PATH"
+
+          : "${PRIV_KEY:?PRIV_KEY secret is missing}"
+          : "${SIGNEDBY:?SIGNEDBY repository variable is missing}"
+
+          key_file="$(mktemp)"
+          trap 'rm -f "$key_file"' EXIT
+          chmod 600 "$key_file"
+          printf '%s' "$PRIV_KEY" > "$key_file"
+
+          xbps-rindex -a ./*.xbps
+          xbps-rindex -S --privkey "$key_file" ./*.xbps
+          xbps-rindex -s --signedby "$SIGNEDBY" --privkey "$key_file" "$PWD"
+          xbps-rindex -c "$PWD"
+
+      - name: Generate checksums
+        working-directory: void-packages/hostdir/binpkgs
         run: |
-          sha256sum $(echo *.xbps)
-          sha512sum $(echo *.xbps)
-      - name: upload assets
-        working-directory: void-packages/hostdir/binpkgs/
+          sha256sum ./*.xbps
+          sha512sum ./*.xbps
+
+      - name: Upload release assets
+        working-directory: void-packages/hostdir/binpkgs
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release upload "${{ github.ref_name }}" *.xbps *.xbps.sig2 *-repodata --clobber
+        run: |
+          gh release upload "${{ github.ref_name }}" \
+            ./*.xbps \
+            ./*.xbps.sig2 \
+            ./*-repodata \
+            --clobber
+
   latest:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - name: mark release as latest
+      - name: Mark release as latest
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

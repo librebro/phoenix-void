@@ -1,0 +1,15 @@
+# Template file for 'ani-cli-rs'
+pkgname=ani-cli-rs
+version=0.12.1
+revision=1
+build_style=cargo
+#build_helper=qemu
+hostmakedepends="pkg-config"
+#makedepends="libzstd-devel dbus-devel sqlite-devel"
+short_desc="A fast, cross-platform anime CLI written in Rust."
+maintainer="wotaku <wotaku@envs.net>"
+license="MIT"
+homepage="https://github.com/josueBarretogit/manga-tui"
+#changelog="https://github.com/ulyssa/iamb/releases"
+distfiles="https://github.com/vorlie/ani-cli-rs/archive/refs/tags/${version}.tar.gz"
+checksum=098c80105a6ba8b50f41bf31717f8fcbafe03a7804d1189560494256ff24de39
