@@ -10,6 +10,5 @@ short_desc="Terminal-based manga reader and downloader with image rendering supp
 maintainer="wotaku <wotaku@envs.net>"
 license="MIT"
 homepage="https://github.com/josueBarretogit/manga-tui"
-#changelog="https://github.com/ulyssa/iamb/releases"
 distfiles="https://github.com/josueBarretogit/manga-tui/archive/refs/tags/v${version}.tar.gz"
 checksum=196f3f94161badfe5ef6488212f628a145fe6f656e8e71c1bc13b2901e98e2f2
