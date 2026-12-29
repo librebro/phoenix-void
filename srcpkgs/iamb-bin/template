@@ -1,20 +1,19 @@
 # Template file for 'iamb'
-pkgname=iamb-bin
-version=0.13.1
+pkgname=iamb
+version=0.0.1
 revision=1
 build_style=cargo
 build_helper=qemu
-configure_args="--no-default-features"
-make_build_args="--profile release-light"
+configure_args="--no-default-features --profile release-light"
 hostmakedepends="pkg-config"
 makedepends="oniguruma-devel sqlite-devel openssl-devel"
 short_desc="Matrix client for Vim addicts"
-maintainer="Wotaku <wotaku@envs.net>"
+maintainer="Bnyro <bnyro@tutanota.com>"
 license="Apache-2.0"
 homepage="https://iamb.chat/"
 changelog="https://github.com/ulyssa/iamb/releases"
-distfiles="https://github.com/ulyssa/iamb/archive/refs/tags/v${version}.tar.gz"
-checksum=8e919c19ef90f328d20e6e46720a26f0dea6e61901b8180fedbbacb473f131f1
+distfiles="https://git.gay/librebro/iamb/archive/$version.tar.gz"
+checksum=120b30bff31174e716170b53a32a3a6deb00135000add1d39216f643ac508c8c
 
 post_install() {
 	local iamb="${DESTDIR}/usr/bin/iamb"

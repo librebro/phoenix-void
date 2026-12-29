@@ -1,0 +1,15 @@
+# Template file for 'manga-tui'
+pkgname=manga-tui
+version=0.10.1
+revision=1
+build_style=cargo
+#build_helper=qemu
+hostmakedepends="pkg-config"
+makedepends="libzstd-devel dbus-devel sqlite-devel"
+short_desc="Terminal-based manga reader and downloader with image rendering support "
+maintainer="wotaku <wotaku@envs.net>"
+license="MIT"
+homepage="https://github.com/josueBarretogit/manga-tui"
+#changelog="https://github.com/ulyssa/iamb/releases"
+distfiles="https://github.com/josueBarretogit/manga-tui/archive/refs/tags/v${version}.tar.gz"
+checksum=196f3f94161badfe5ef6488212f628a145fe6f656e8e71c1bc13b2901e98e2f2
