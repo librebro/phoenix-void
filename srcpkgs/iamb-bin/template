@@ -15,21 +15,3 @@ changelog="https://github.com/ulyssa/iamb/releases"
 distfiles="https://git.gay/librebro/iamb/archive/$version.tar.gz"
 checksum=120b30bff31174e716170b53a32a3a6deb00135000add1d39216f643ac508c8c
 
-post_install() {
-	local iamb="${DESTDIR}/usr/bin/iamb"
-	for shell in bash zsh fish; do
-		vtargetrun "${iamb}" --completions ${shell} > completion.${shell}
-		vcompletion completion.${shell} ${shell}
-	done
-
-	vinstall iamb.desktop 644 usr/share/applications
-	vinstall docs/iamb-256x256.png 644 usr/share/icons/hicolor/256x256/apps/iamb.png
-	vinstall docs/iamb-512x512.png 644 usr/share/icons/hicolor/512x512/apps/iamb.png
-	vinstall docs/iamb.svg 644 usr/share/icons/hicolor/scalable/apps/iamb.svg
-
-	vsed -i docs/iamb.5 -e 's#/usr/share/iamb/config.example.toml#/usr/share/examples/iamb/config.toml#'
-	vman docs/iamb.1
-	vman docs/iamb.5
-
-	vsconf config.example.toml config.toml
-}

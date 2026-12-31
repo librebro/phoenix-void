@@ -4,6 +4,7 @@ version=0.0.1
 revision=1
 build_style=cargo
 build_helper=qemu
+configure_args="--no-default-features -F rustypipe"
 hostmakedepends="automake autoconf pkg-config libtool openssl-devel clang23-devel"
 makedepends="mpv-devel libxcb-devel libzstd-devel dbus-devel"
 short_desc="An aesthetically pleasing YouTube TUI written in Rust "

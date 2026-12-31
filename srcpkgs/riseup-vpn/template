@@ -1,0 +1,26 @@
+# Template file for 'riseup-vpn'
+pkgname=riseup-vpn
+version=0.26.10-rc.1
+revision=1
+wrksrc="bitmask-vpn-$version"
+short_desc="Riseup VPN client"
+maintainer="wotaku <wotaku@envs.net>"
+license="GPL-3.0-or-later"
+homepage="https://0xacab.org/leap/bitmask-vpn"
+
+hostmakedepends="go make pkg-config qt6-tools"
+makedepends="qt6-base-devel qt6-declarative-devel qt6-svg-devel qt6-qt5compat-devel"
+depends="openvpn polkit"
+
+distfiles="https://0xacab.org/leap/bitmask-vpn/-/archive/$version/bitmask-vpn-$version.tar.gz"
+checksum=4d250eb520d48d0cd86630ad5a8aa56abc17e6eb62a3dc6c76422e78c9e10054
+
+do_build() {
+	PROVIDER=riseup make vendor
+	QMAKE=qmake6 make build
+}
+
+do_install() {
+	install -Dm755 build/qt/release/riseup-vpn "$DESTDIR/usr/bin/riseup-vpn"
+}
+
